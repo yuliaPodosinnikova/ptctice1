@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>СметаПро — Калькулятор строительной сметы</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="main-container">
+    <div class="page-header">
+      <div>
+        <h1>Расчёт строительной сметы</h1>
+        <p class="subtitle">Соберите список материалов, скорректируйте объёмы и получите готовую смету для закупки.</p>
+      </div>
+      <button type="button" id="export-btn" class="btn-primary">
+        <i class="fa-solid fa-file-excel"></i> Экспортировать в Excel
+      </button>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="card metric-card">
+        <div>
+          <div class="metric-label">ПОЗИЦИЙ</div>
+          <div class="metric-value" id="positions-count">0</div>
+          <div class="metric-sub">в текущей смете</div>
+        </div>
+      </div>
+
+      <div class="card metric-card">
+        <div>
+          <div class="metric-label">МАТЕРИАЛЫ</div>
+          <div class="metric-value" id="materials-only-sum">0 ₽</div>
+          <div class="metric-sub">без запаса и НДС</div>
+        </div>
+      </div>
+
+      <div class="card metric-card">
+        <div>
+          <div class="metric-label">ЗАПАС <span id="kpi-reserve-text">5%</span></div>
+          <div class="metric-value" id="reserve-only-sum">0 ₽</div>
+          <div class="metric-sub">на подрезку и бой</div>
+        </div>
+      </div>
+
+      <div class="card metric-card metric-card-total">
+        <div>
+          <div class="metric-label">ИТОГО К ЗАКУПКЕ</div>
+          <div class="metric-value" id="final-total-kpi">0 ₽</div>
+          <div class="metric-sub" id="kpi-vat-text">с учётом НДС</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <section class="card table-section">
+        <div class="table-header">
+          <div>
+            <h2>Материалы</h2>
+            <p class="subtitle">Редактируйте значения прямо в таблице</p>
+          </div>
+
+          <div class="filters">
+            <div class="search-box" id="search-box">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input type="text" id="search-input" placeholder="Найти материал...">
+            </div>
+
+            <select id="category-filter">
+              <option value="ALL">Все категории</option>
+              <option value="Стены">Стены</option>
+              <option value="Фундамент">Фундамент</option>
+              <option value="Кровля">Кровля</option>
+              <option value="Проемы">Проемы</option>
+              <option value="Отделка">Отделка</option>
+              <option value="Инженерия">Инженерия</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>НАИМЕНОВАНИЕ</th>
+                <th>КАТЕГОРИЯ</th>
+                <th>ЕД.</th>
+                <th>КОЛ-ВО</th>
+                <th>ЦЕНА, ₽</th>
+                <th>СУММА</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="materials-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <button type="button" id="add-material-btn" class="btn-secondary">
+            <i class="fa-solid fa-plus"></i> Добавить материал
+          </button>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="card settings-card">
+          <div class="card-title">
+            <i class="fa-solid fa-sliders"></i>
+            <div>
+              <h3>Параметры проекта</h3>
+              <p class="subtitle">Основные данные расчёта</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="project-name-input">Название проекта</label>
+            <input type="text" id="project-name-input" value="Дом в Лесном">
+          </div>
+
+          <div class="form-group">
+            <label for="house-area-input">Площадь дома</label>
+            <div class="input-with-unit">
+              <input type="number" id="house-area-input" value="148" min="0">
+              <span class="unit-label">м²</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="slider-label">
+              <span>Запас материалов</span>
+              <span id="reserve-badge" class="badge">5%</span>
+            </div>
+            <input type="range" id="reserve-range" min="0" max="20" value="5" step="1">
+            <div class="range-ticks">
+              <span>0%</span>
+              <span>20%</span>
+            </div>
+          </div>
+
+          <div class="form-group toggle-group">
+            <div>
+              <div class="toggle-title">Учитывать НДС</div>
+              <div class="subtitle">Добавить 20% к итоговой сумме</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="vat-toggle" checked>
+              <span class="slider round"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <h3>ИТОГОВЫЙ РАСЧЁТ</h3>
+
+          <div class="summary-row">
+            <span>Материалы</span>
+            <span id="summary-materials">0 ₽</span>
+          </div>
+
+          <div class="summary-row">
+            <span>Запас (<span id="summary-reserve-percent">5%</span>)</span>
+            <span id="summary-reserve">0 ₽</span>
+          </div>
+
+          <div class="summary-row" id="summary-vat-row">
+            <span>НДС (20%)</span>
+            <span id="summary-vat">0 ₽</span>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-total">
+            <div>
+              <div class="total-title">Итого к оплате</div>
+              <div class="total-sub" id="summary-vat-sub">с учётом НДС</div>
+            </div>
+            <div class="total-amount" id="summary-final-total">0 ₽</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
